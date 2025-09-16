@@ -1,12 +1,8 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import {
-  Empty,
-  InverterListResponse,
-  InverterServiceClient,
-} from '../grpc/generated/inverter';
+
 import type { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom, Observable } from 'rxjs';
-import { UserServiceClient } from '../grpc/generated/user';
+import { UserServiceClient } from '../../grpc/generated/user';
 import { UserInforResponse } from './dto/user-info.dto';
 import { SigUpUserInput } from './dto/sign-up-use.input';
 import { ConfigService } from '@nestjs/config';

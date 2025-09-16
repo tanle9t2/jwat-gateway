@@ -5,9 +5,8 @@ import { firstValueFrom } from 'rxjs';
 import { UseGuards } from '@nestjs/common';
 import { JwtGuard } from '../auth/guard/jwt.guard';
 import { UserSerivce } from './user.service';
-import { UserInforResponse } from './dto/user-info.dto';
+import { UserInforResponse, SigUpUserInput } from './dto';
 import { LoginResponse } from '../auth/dto';
-import { SigUpUserInput } from './dto/sign-up-use.input';
 
 @Resolver()
 export class UserResolver {

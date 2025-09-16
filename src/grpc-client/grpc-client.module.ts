@@ -14,7 +14,7 @@ import { join } from 'path';
           options: {
             package: 'inverter',
             protoPath: join(__dirname, '../../proto/inverter.proto'),
-            url: config.get<string>('GRPC_URL'),
+            url: config.get<string>('GRPC_INVERTER_URL'),
           },
         }),
       },
@@ -26,7 +26,7 @@ import { join } from 'path';
           options: {
             package: 'auth',
             protoPath: join(__dirname, '../../proto/auth.proto'),
-            url: config.get<string>('GRPC_URL'),
+            url: config.get<string>('GRPC_AUTH_URL'),
           },
         }),
       },
@@ -38,7 +38,7 @@ import { join } from 'path';
           options: {
             package: 'user',
             protoPath: join(__dirname, '../../proto/user.proto'),
-            url: config.get<string>('GRPC_URL'),
+            url: config.get<string>('GRPC_USER_URL'),
           },
         }),
       },

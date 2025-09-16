@@ -1,9 +1,13 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import { Empty, InverterServiceClient } from '../grpc/generated/inverter';
+import {
+  InverterServiceClient,
+  InvertersRequest,
+} from '../../grpc/generated/inverter';
 import type { ClientGrpc } from '@nestjs/microservices';
-import { firstValueFrom, Observable } from 'rxjs';
-import { Inverter, InverterListResponse } from './dto/inverter-list.dto';
+import { firstValueFrom } from 'rxjs';
+
 import {} from 'src/utils/helper';
+import { GetInverterAgrs, Inverter, InverterListResponse } from './dto';
 
 @Injectable()
 export class InverterService implements OnModuleInit {
@@ -15,8 +19,12 @@ export class InverterService implements OnModuleInit {
       this.client.getService<InverterServiceClient>('InverterService');
   }
 
-  async findAll(): Promise<InverterListResponse> {
-    const grpcResponse = await firstValueFrom(this.inverterService.findAll({}));
+  async findAll(agrs: GetInverterAgrs): Promise<InverterListResponse> {
+    const request: InvertersRequest = { ...agrs };
+
+    const grpcResponse = await firstValueFrom(
+      this.inverterService.findAll(request),
+    );
 
     return {
       data: grpcResponse.inverters.map((item) =>

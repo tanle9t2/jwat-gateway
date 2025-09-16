@@ -18,7 +18,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "proto:gen": "npx protoc --ts_proto_out=src/app/grpc/generated --ts_proto_opt=esModuleInterop=true,nestJs=true,outputServices=grpc-js,returnObservable=true,useDate=false -I ./proto ./proto/*.proto"
+    "proto:gen": "npx protoc --ts_proto_out=src/grpc/generated --ts_proto_opt=esModuleInterop=true,nestJs=true,outputServices=grpc-js,returnObservable=true,useDate=false -I ./proto ./proto/*.proto"
   },
   "dependencies": {
     "@apollo/server": "^4.12.2",

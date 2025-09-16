@@ -17,7 +17,7 @@ export class InverterResolver {
     @Args()
     agrs: GetInverterAgrs,
   ): Promise<InverterListResponse> {
-    const response = this.inverterService.findAll();
+    const response = this.inverterService.findAll(agrs);
     return response;
   }
 }

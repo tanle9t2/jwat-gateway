@@ -1,10 +1,14 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { LoginInput, LoginResponse } from './dto';
 import { AuthService } from './auth.service';
 import { status } from '@grpc/grpc-js';
-import { GraphQLError } from 'graphql';
+import { GraphQLError, Token } from 'graphql';
 
 import { StatusCodes } from 'http-status-codes';
+import { UseGuards } from '@nestjs/common';
+
+import { RefreshTokenGuard } from './guard/refreshToken.guard';
+import { TokenResponse } from './dto';
 
 @Resolver()
 export class AuthResolver {
@@ -32,5 +36,13 @@ export class AuthResolver {
         },
       });
     }
+  }
+
+  @Mutation(() => TokenResponse)
+  @UseGuards(RefreshTokenGuard)
+  async refreshToken(@Context() context: any) {
+    const { accessToken } = await this.authService.getToken(context.req.user);
+
+    return { accessToken };
   }
 }

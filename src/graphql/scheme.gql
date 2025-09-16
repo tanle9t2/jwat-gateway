@@ -32,6 +32,10 @@ type LoginResponse {
   refreshToken: String
 }
 
+type TokenResponse {
+  accessToken: String!
+}
+
 type UserInforResponse {
   id: Int!
   username: String!
@@ -47,6 +51,7 @@ type Query {
 
 type Mutation {
   login(input: LoginInput!): LoginResponse!
+  refreshToken: TokenResponse!
   signUpUser(signUpUserInput: SigUpUserInput!): LoginResponse!
 }
 

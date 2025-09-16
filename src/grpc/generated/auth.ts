@@ -21,10 +21,19 @@ export interface AuthRequset {
 }
 
 export interface AuthResponse {
-  id: number;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface RefreshTokenRequet {
+  sub: number;
   username: string;
   email: string;
   role: string;
+}
+
+export interface RefreshTokenResponse {
+  accessToken: string;
 }
 
 export const AUTH_PACKAGE_NAME = "auth";
@@ -104,13 +113,61 @@ export const AuthRequset: MessageFns<AuthRequset> = {
 };
 
 function createBaseAuthResponse(): AuthResponse {
-  return { id: 0, username: "", email: "", role: "" };
+  return { accessToken: "", refreshToken: "" };
 }
 
 export const AuthResponse: MessageFns<AuthResponse> = {
   encode(message: AuthResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== 0) {
-      writer.uint32(8).int32(message.id);
+    if (message.accessToken !== "") {
+      writer.uint32(10).string(message.accessToken);
+    }
+    if (message.refreshToken !== "") {
+      writer.uint32(18).string(message.refreshToken);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): AuthResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseAuthResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.accessToken = reader.string();
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.refreshToken = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
+function createBaseRefreshTokenRequet(): RefreshTokenRequet {
+  return { sub: 0, username: "", email: "", role: "" };
+}
+
+export const RefreshTokenRequet: MessageFns<RefreshTokenRequet> = {
+  encode(message: RefreshTokenRequet, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.sub !== 0) {
+      writer.uint32(8).int32(message.sub);
     }
     if (message.username !== "") {
       writer.uint32(18).string(message.username);
@@ -124,10 +181,10 @@ export const AuthResponse: MessageFns<AuthResponse> = {
     return writer;
   },
 
-  decode(input: BinaryReader | Uint8Array, length?: number): AuthResponse {
+  decode(input: BinaryReader | Uint8Array, length?: number): RefreshTokenRequet {
     const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
     const end = length === undefined ? reader.len : reader.pos + length;
-    const message = createBaseAuthResponse();
+    const message = createBaseRefreshTokenRequet();
     while (reader.pos < end) {
       const tag = reader.uint32();
       switch (tag >>> 3) {
@@ -136,7 +193,7 @@ export const AuthResponse: MessageFns<AuthResponse> = {
             break;
           }
 
-          message.id = reader.int32();
+          message.sub = reader.int32();
           continue;
         }
         case 2: {
@@ -173,17 +230,58 @@ export const AuthResponse: MessageFns<AuthResponse> = {
   },
 };
 
+function createBaseRefreshTokenResponse(): RefreshTokenResponse {
+  return { accessToken: "" };
+}
+
+export const RefreshTokenResponse: MessageFns<RefreshTokenResponse> = {
+  encode(message: RefreshTokenResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.accessToken !== "") {
+      writer.uint32(10).string(message.accessToken);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): RefreshTokenResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseRefreshTokenResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.accessToken = reader.string();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+};
+
 export interface AuthServiceClient {
   validateUser(request: AuthRequset): Observable<AuthResponse>;
+
+  getToken(request: RefreshTokenRequet): Observable<RefreshTokenResponse>;
 }
 
 export interface AuthServiceController {
   validateUser(request: AuthRequset): Observable<AuthResponse>;
+
+  getToken(request: RefreshTokenRequet): Observable<RefreshTokenResponse>;
 }
 
 export function AuthServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["validateUser"];
+    const grpcMethods: string[] = ["validateUser", "getToken"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("AuthService", method)(constructor.prototype[method], method, descriptor);
@@ -209,10 +307,21 @@ export const AuthServiceService = {
     responseSerialize: (value: AuthResponse): Buffer => Buffer.from(AuthResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): AuthResponse => AuthResponse.decode(value),
   },
+  getToken: {
+    path: "/auth.AuthService/getToken",
+    requestStream: false,
+    responseStream: false,
+    requestSerialize: (value: RefreshTokenRequet): Buffer => Buffer.from(RefreshTokenRequet.encode(value).finish()),
+    requestDeserialize: (value: Buffer): RefreshTokenRequet => RefreshTokenRequet.decode(value),
+    responseSerialize: (value: RefreshTokenResponse): Buffer =>
+      Buffer.from(RefreshTokenResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): RefreshTokenResponse => RefreshTokenResponse.decode(value),
+  },
 } as const;
 
 export interface AuthServiceServer extends UntypedServiceImplementation {
   validateUser: handleUnaryCall<AuthRequset, AuthResponse>;
+  getToken: handleUnaryCall<RefreshTokenRequet, RefreshTokenResponse>;
 }
 
 export interface MessageFns<T> {
